@@ -1,0 +1,22 @@
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Sprout, ArrowRight } from 'lucide-react';
+import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
+import { lovable } from '@/integrations/lovable';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Field } from './common';
+export function AgroAuth({name}:{name:string}){
+ const qc=useQueryClient();const [mode,setMode]=useState<'in'|'up'>('in');const [busy,setBusy]=useState(false);const [sent,setSent]=useState(false);const [email,setEmail]=useState('');const [password,setPassword]=useState('');
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);try{
+  if(mode==='up'){
+   const {error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/agro'}});if(error)throw error;setSent(true);
+  }else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await qc.invalidateQueries({queryKey:['agro']});}
+ }catch(error){toast.error(error instanceof Error?error.message:'No se pudo acceder');}finally{setBusy(false);}}
+ async function social(provider:'google'|'lovable'){setBusy(true);try{const result=await lovable.auth.signInWithOAuth(provider,{redirect_uri:window.location.origin+'/agro'});if(result.error)throw result.error;if(!result.redirected)await qc.invalidateQueries({queryKey:['agro']});}catch(error){toast.error(error instanceof Error?error.message:'No se pudo acceder');}finally{setBusy(false);}}
+ return <div className="grid min-h-dvh place-items-center bg-background px-5 py-10"><div className="w-full max-w-sm"><div className="mb-10 flex items-center gap-3"><span className="grid size-12 place-items-center rounded-md bg-primary text-primary-foreground"><Sprout className="size-7"/></span><span className="text-xl font-semibold">{name}</span></div><p className="mb-2 text-xs font-medium uppercase text-muted-foreground">Su espacio de gestión agropecuaria</p><h1 className="text-3xl font-semibold">{mode==='in'?'Bienvenido de nuevo':'Crear su cuenta'}</h1>
+ {sent?<div className="my-8 border-y py-6"><p className="font-medium">Confirme su correo</p><p className="mt-2 text-sm text-muted-foreground">Le enviamos un enlace de confirmación a {email}.</p></div>:<><form onSubmit={submit} className="my-7 space-y-4"><Field label="Correo electrónico"><Input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)}/></Field><Field label="Contraseña"><Input type="password" autoComplete={mode==='in'?'current-password':'new-password'} required minLength={mode==='up'?8:1} value={password} onChange={e=>setPassword(e.target.value)}/></Field><Button disabled={busy} className="w-full">{busy?'Procesando…':mode==='in'?'Ingresar':'Crear cuenta'}<ArrowRight/></Button></form><div className="mb-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border"/>o continúe con<span className="h-px flex-1 bg-border"/></div><div className="space-y-3"><Button variant="outline" className="agro-google w-full" disabled={busy} onClick={()=>social('google')}><svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px]"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>Continuar con Google</Button><Button variant="outline" className="w-full" disabled={busy} onClick={()=>social('lovable')}><LovableMark/>Continuar con Lovable</Button></div></>}
+ <Button variant="link" className="mt-5 h-auto p-0" onClick={()=>{setMode(mode==='in'?'up':'in');setSent(false);}}>{mode==='in'?'¿Aún no tiene cuenta? Registrarse':'Ya tengo cuenta'}</Button><p className="mt-10 text-xs text-muted-foreground">ELITH LEX · Colombia</p></div></div>;
+}

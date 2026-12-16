@@ -63,6 +63,233 @@ export type Database = {
           },
         ]
       }
+      agro_brand_settings: {
+        Row: {
+          id: boolean
+          logo_url: string
+          name: string
+          primary_color: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          logo_url?: string
+          name?: string
+          primary_color?: string
+        }
+        Update: {
+          id?: boolean
+          logo_url?: string
+          name?: string
+          primary_color?: string
+        }
+        Relationships: []
+      }
+      agro_farms: {
+        Row: {
+          activity: string
+          area_ha: number | null
+          created_at: string
+          general_data: string
+          id: string
+          location: string
+          name: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity?: string
+          area_ha?: number | null
+          created_at?: string
+          general_data?: string
+          id?: string
+          location?: string
+          name: string
+          organization_id: string
+        }
+        Update: {
+          activity?: string
+          area_ha?: number | null
+          created_at?: string
+          general_data?: string
+          id?: string
+          location?: string
+          name?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agro_farms_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "agro_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agro_invitations: {
+        Row: {
+          created_at: string
+          email: string
+          farm_id: string | null
+          id: string
+          organization_id: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          farm_id?: string | null
+          id?: string
+          organization_id: string
+          role: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          farm_id?: string | null
+          id?: string
+          organization_id?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agro_invitations_organization_id_farm_id_fkey"
+            columns: ["organization_id", "farm_id"]
+            isOneToOne: false
+            referencedRelation: "agro_farms"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "agro_invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "agro_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agro_memberships: {
+        Row: {
+          created_at: string
+          display_name: string
+          farm_id: string | null
+          id: string
+          organization_id: string
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          farm_id?: string | null
+          id?: string
+          organization_id: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          farm_id?: string | null
+          id?: string
+          organization_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agro_memberships_organization_id_farm_id_fkey"
+            columns: ["organization_id", "farm_id"]
+            isOneToOne: false
+            referencedRelation: "agro_farms"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "agro_memberships_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "agro_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agro_organizations: {
+        Row: {
+          created_at: string
+          general_data: string
+          id: string
+          kind: string
+          location: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          general_data?: string
+          id?: string
+          kind?: string
+          location?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          general_data?: string
+          id?: string
+          kind?: string
+          location?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: []
+      }
+      agro_platform_roles: {
+        Row: {
+          role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          role?: string
+          user_id: string
+        }
+        Update: {
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      agro_role_permissions: {
+        Row: {
+          organization_id: string
+          permission: string
+          role: string
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          permission: string
+          role: string
+        }
+        Update: {
+          organization_id?: string
+          permission?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agro_role_permissions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "agro_organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       answers: {
         Row: {
           assessment_id: string
@@ -334,6 +561,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agro_accept_invitation: { Args: { _id: string }; Returns: string }
+      agro_can_manage_access: { Args: { _org: string }; Returns: boolean }
+      agro_create_organization: {
+        Args: {
+          _general_data?: string
+          _kind?: string
+          _location?: string
+          _name: string
+        }
+        Returns: string
+      }
+      agro_has_permission: {
+        Args: { _farm?: string; _org: string; _permission: string }
+        Returns: boolean
+      }
+      agro_is_member: { Args: { _org: string }; Returns: boolean }
+      agro_is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean }
       can_access_assessment: { Args: { _aid: string }; Returns: boolean }
       has_role: {
         Args: {

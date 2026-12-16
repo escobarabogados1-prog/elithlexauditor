@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AgroRouteRouteImport } from './routes/agro/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAccionesRouteImport } from './routes/_authenticated/acciones'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedHistorialRouteImport } from './routes/_authenticated/historial'
 import { Route as AuthenticatedNormasRouteImport } from './routes/_authenticated/normas'
+import { Route as AgroIndexRouteImport } from './routes/agro/index'
 import { Route as AuthenticatedEvaluacionIdRouteImport } from './routes/_authenticated/evaluacion.$id'
 import { Route as AuthenticatedInformeIdRouteImport } from './routes/_authenticated/informe.$id'
 
@@ -27,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgroRouteRoute = AgroRouteRouteImport.update({
+  id: '/agro',
+  path: '/agro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -59,6 +66,11 @@ const AuthenticatedNormasRoute = AuthenticatedNormasRouteImport.update({
   path: '/normas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AgroIndexRoute = AgroIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AgroRouteRoute,
+} as any)
 const AuthenticatedEvaluacionIdRoute =
   AuthenticatedEvaluacionIdRouteImport.update({
     id: '/evaluacion/$id',
@@ -73,12 +85,14 @@ const AuthenticatedInformeIdRoute = AuthenticatedInformeIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agro': typeof AgroRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/acciones': typeof AuthenticatedAccionesRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/historial': typeof AuthenticatedHistorialRoute
   '/normas': typeof AuthenticatedNormasRoute
+  '/agro/': typeof AgroIndexRoute
   '/evaluacion/$id': typeof AuthenticatedEvaluacionIdRoute
   '/informe/$id': typeof AuthenticatedInformeIdRoute
 }
@@ -90,6 +104,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/historial': typeof AuthenticatedHistorialRoute
   '/normas': typeof AuthenticatedNormasRoute
+  '/agro': typeof AgroIndexRoute
   '/evaluacion/$id': typeof AuthenticatedEvaluacionIdRoute
   '/informe/$id': typeof AuthenticatedInformeIdRoute
 }
@@ -97,12 +112,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/agro': typeof AgroRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/acciones': typeof AuthenticatedAccionesRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/historial': typeof AuthenticatedHistorialRoute
   '/_authenticated/normas': typeof AuthenticatedNormasRoute
+  '/agro/': typeof AgroIndexRoute
   '/_authenticated/evaluacion/$id': typeof AuthenticatedEvaluacionIdRoute
   '/_authenticated/informe/$id': typeof AuthenticatedInformeIdRoute
 }
@@ -110,12 +127,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agro'
     | '/auth'
     | '/acciones'
     | '/admin'
     | '/dashboard'
     | '/historial'
     | '/normas'
+    | '/agro/'
     | '/evaluacion/$id'
     | '/informe/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -127,18 +146,21 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/historial'
     | '/normas'
+    | '/agro'
     | '/evaluacion/$id'
     | '/informe/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/agro'
     | '/auth'
     | '/_authenticated/acciones'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
     | '/_authenticated/historial'
     | '/_authenticated/normas'
+    | '/agro/'
     | '/_authenticated/evaluacion/$id'
     | '/_authenticated/informe/$id'
   fileRoutesById: FileRoutesById
@@ -146,6 +168,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AgroRouteRoute: typeof AgroRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
 }
 
@@ -163,6 +186,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agro': {
+      id: '/agro'
+      path: '/agro'
+      fullPath: '/agro'
+      preLoaderRoute: typeof AgroRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -207,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNormasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/agro/': {
+      id: '/agro/'
+      path: '/'
+      fullPath: '/agro/'
+      preLoaderRoute: typeof AgroIndexRouteImport
+      parentRoute: typeof AgroRouteRoute
+    }
     '/_authenticated/evaluacion/$id': {
       id: '/_authenticated/evaluacion/$id'
       path: '/evaluacion/$id'
@@ -247,9 +284,22 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AgroRouteRouteChildren {
+  AgroIndexRoute: typeof AgroIndexRoute
+}
+
+const AgroRouteRouteChildren: AgroRouteRouteChildren = {
+  AgroIndexRoute: AgroIndexRoute,
+}
+
+const AgroRouteRouteWithChildren = AgroRouteRoute._addFileChildren(
+  AgroRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AgroRouteRoute: AgroRouteRouteWithChildren,
   AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport

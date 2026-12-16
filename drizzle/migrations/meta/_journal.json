@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797451143833,
+      "tag": "0000_agro_multiempresa_base",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797451195972,
+      "tag": "0001_agro_invitation_policy_initplan",
+      "breakpoints": true
+    }
+  ]
+}

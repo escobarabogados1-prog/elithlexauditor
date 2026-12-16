@@ -1,0 +1,1 @@
+ALTER POLICY invitation_read ON public.agro_invitations USING(email=lower((select auth.jwt())->>'email') OR public.agro_can_manage_access(organization_id));
